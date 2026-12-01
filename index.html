@@ -16,12 +16,21 @@
     * { box-sizing: border-box; }
     body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; }
     main { width: min(100%, 956px); padding: 54px 30px; }
-    header { margin-bottom: 30px; }
+    header { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
+      gap: 0 12px; margin-bottom: 30px; }
     .english-title { display: flex; align-items: center; gap: 11px; color: #465e4e;
       font-size: 14px; font-weight: 600; letter-spacing: .035em; }
     .mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px;
       background: var(--forest); color: var(--lime); font: italic 600 22px/1 Georgia, serif; }
-    h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.19; letter-spacing: -.035em; margin: 14px 0 0; }
+    .english-title .mark { flex: none; }
+    html[lang="en"] .brand-name { display: none; }
+    .language-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line);
+      background: #edf0e8; border-radius: 10px; }
+    .language-switch button { padding: 0 9px; min-height: 36px; border: 0; border-radius: 6px;
+      background: transparent; color: #425749; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .language-switch button[aria-pressed="true"] { background: var(--forest); color: #fff; }
+    h1 { grid-column: 1 / -1; font-size: clamp(30px, 5vw, 48px); line-height: 1.19;
+      letter-spacing: -.035em; margin: 14px 0 0; }
     h2 { margin: 0; font-size: 17px; font-weight: 650; }
     button, input { font: inherit; }
     button { cursor: pointer; touch-action: manipulation; }
@@ -53,12 +62,24 @@
     .units button[aria-pressed="true"] { color: #fff; background: var(--forest); }
     .unit { font-size: 17px; font-weight: 550; color: var(--muted); padding-right: 8px; }
     .hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .spring-toggle { display: flex; align-items: center; gap: 10px; margin-top: 16px;
+      padding: 7px 0; min-height: 40px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    #custom-spring { appearance: auto; width: 18px; height: 18px; flex: none; margin: 0;
+      accent-color: var(--forest); outline-offset: 2px; }
+    #custom-spring:focus-visible { outline: 3px solid #a75b13; }
+    .spring-settings { padding-top: 11px; margin-top: 3px; border-top: 1px solid var(--line); }
+    .spring-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .spring-field { display: flex; flex-direction: column; min-width: 0; }
+    .spring-field label { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .spring-field .input-box { min-height: 49px; margin-top: auto; padding-left: 10px; }
+    .spring-field input { font-size: 22px; height: 46px; }
+    .spring-field .unit { padding-right: 2px; margin-left: 4px; font-size: 14px; white-space: nowrap; }
     .readout { position: relative; isolation: isolate; display: flex; flex-direction: column;
       background: #153f34; color: #fbfff4; }
     .readout h2 { font-size: 16px; line-height: 1.6; color: #e4efdf; }
     .number-row { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 0; }
     #result { font: 500 clamp(66px, 8vw, 96px)/1.04 "Bahnschrift", "Segoe UI", sans-serif;
-      letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+      letter-spacing: -.055em; font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere; }
     .result-unit { color: #bdcebf; font-size: 24px; }
     .readout[data-valid="false"] .result-unit { visibility: hidden; }
     #message { color: #d1e2d1; font-size: 13px; margin: 8px 0 0; overflow-wrap: anywhere; }
@@ -74,11 +95,13 @@
       text-underline-offset: .22em; font-size: 14px; }
     .readout[data-near="true"] .spring { display: none; }
     .readout[data-near="true"] .copy { margin-top: auto; }
-    .readout[data-far="true"] #result { font-size: clamp(35px, 5vw, 62px); white-space: nowrap; }
-    .readout[data-far="true"] .spring { display: none; }
-    .readout[data-far="true"] .copy { margin-top: auto; }
+    .readout[data-far="true"] #result { font-size: clamp(35px, 5vw, 62px); }
+    .readout[data-custom="true"] .spring, .readout[data-far="true"] .spring { display: none; }
+    .readout[data-custom="true"] .copy, .readout[data-far="true"] .copy { margin-top: auto; }
     .readout[data-far="true"] #message { margin-bottom: 16px; }
     .readout[data-estimated="true"] #message { color: #ffdfa6; }
+    #spring-note { color: #ffdfa6; margin: 8px 0 16px; font-size: 13px; overflow-wrap: anywhere; }
+    .readout[data-custom="true"] #message { margin-bottom: 0; }
     #data-notice { color: #85471c; }
     .copy-icon { position: relative; width: 13px; height: 15px; border: 1.5px solid currentColor; border-radius: 2px; }
     .copy-icon::before { content: ""; position: absolute; inset: -4px 2px 2px -4px;
@@ -109,41 +132,73 @@
       main { padding: 18px 12px; }
       .inputs, .readout { padding: 16px; }
       .spring { width: 25%; right: 12px; }
+      .english-title { font-size: 12px; gap: 7px; }
+      .language-switch button { padding: 0 7px; }
     }
   </style>
 </head>
 <body>
   <main>
     <header>
-      <div class="english-title" lang="en"><span class="mark" aria-hidden="true">x</span>Spring Launcher Calculator</div>
-      <h1>弹簧拉伸计算器</h1>
+      <div class="english-title" lang="en"><span class="mark" aria-hidden="true">x</span><span class="brand-name">Spring Launcher Calculator</span></div>
+      <div class="language-switch" role="group" aria-label="界面语言" data-i18n-aria="language">
+        <button id="lang-en" type="button" lang="en" aria-pressed="false">English</button>
+        <button id="lang-zh" type="button" lang="zh-CN" aria-pressed="true">简体中文</button>
+      </div>
+      <h1 data-i18n="heading">弹簧拉伸计算器</h1>
     </header>
     <div class="calculator">
       <section class="inputs" aria-labelledby="input-title">
         <div class="panel-head">
-          <h2 id="input-title">实验参数</h2>
-          <button type="button" class="reset" id="reset"><span class="reset-icon" aria-hidden="true">↺</span>重置</button>
+          <h2 id="input-title" data-i18n="parameters">实验参数</h2>
+          <button type="button" class="reset" id="reset"><span class="reset-icon" aria-hidden="true">↺</span><span data-i18n="reset">重置</span></button>
         </div>
         <div class="field">
-          <label for="distance">目标水平距离</label>
+          <label for="distance" data-i18n="distance">目标水平距离</label>
           <div class="input-box">
             <input id="distance" type="text" inputmode="decimal" value="43" autocomplete="off"
-              spellcheck="false" placeholder="输入距离" aria-describedby="distance-hint">
-            <div class="units" role="group" aria-label="水平距离单位">
-              <button type="button" id="unit-in" aria-label="英寸" aria-pressed="true">in</button>
-              <button type="button" id="unit-cm" aria-label="厘米" aria-pressed="false">cm</button>
+              spellcheck="false" placeholder="输入距离" data-i18n-placeholder="distancePlaceholder" aria-describedby="distance-hint">
+            <div class="units" role="group" aria-label="水平距离单位" data-i18n-aria="distanceUnits">
+              <button type="button" id="unit-in" aria-label="英寸" data-i18n-aria="inches" aria-pressed="true">in</button>
+              <button type="button" id="unit-cm" aria-label="厘米" data-i18n-aria="centimetres" aria-pressed="false">cm</button>
             </div>
           </div>
           <p id="distance-hint" class="hint"></p>
         </div>
         <div class="field">
-          <label for="height">发射高度</label>
+          <label for="height" data-i18n="height">发射高度</label>
           <div class="input-box">
             <input id="height" type="text" inputmode="decimal" value="1.09" autocomplete="off" spellcheck="false"
-              aria-label="发射高度（米）" aria-describedby="height-hint" placeholder="输入高度">
+              aria-label="发射高度（米）" data-i18n-aria="heightInMetres" aria-describedby="height-hint"
+              placeholder="输入高度" data-i18n-placeholder="heightPlaceholder">
             <span class="unit" aria-hidden="true">m</span>
           </div>
-          <p id="height-hint" class="hint">弹簧释放处到落面的垂直高度差。</p>
+          <p id="height-hint" class="hint" data-i18n="heightHint">弹簧释放处到落面的垂直高度差。</p>
+        </div>
+        <label class="spring-toggle">
+          <input id="custom-spring" type="checkbox" autocomplete="off" aria-controls="spring-settings">
+          <span data-i18n="customSpring">换用另一根弹簧</span>
+        </label>
+        <div class="spring-settings" id="spring-settings" hidden>
+          <div class="spring-fields">
+            <div class="spring-field">
+              <label for="spring-k" data-i18n="springK">劲度系数 k</label>
+              <div class="input-box">
+                <input id="spring-k" type="text" inputmode="decimal" value="6.5" autocomplete="off" spellcheck="false"
+                  aria-label="劲度系数 k（牛顿每米）" data-i18n-aria="springKAccessible" aria-describedby="spring-hint">
+                <span class="unit" aria-hidden="true">N/m</span>
+              </div>
+            </div>
+            <div class="spring-field">
+              <label for="spring-mass" data-i18n="springMass">弹簧质量</label>
+              <div class="input-box">
+                <input id="spring-mass" type="text" inputmode="decimal" value="24.95" autocomplete="off" spellcheck="false"
+                  aria-label="弹簧质量（克）" data-i18n-aria="springMassAccessible" aria-describedby="spring-hint">
+                <span class="unit" aria-hidden="true">g</span>
+              </div>
+            </div>
+          </div>
+          <p id="spring-hint" class="hint" data-i18n="springHint">旧记录中的原弹簧参数为 6.5 N/m 和 24.95 g。</p>
         </div>
       </section>
       <section class="readout" aria-labelledby="result-title" data-valid="false">
@@ -151,6 +206,7 @@
         <div aria-live="polite" aria-atomic="true">
           <div class="number-row"><span id="result">—</span><span class="result-unit">cm</span></div>
           <p id="message"></p>
+          <p id="spring-note" data-i18n="springTheory" hidden></p>
         </div>
         <button type="button" id="near-toggle" class="near-toggle" aria-pressed="false" hidden>查看近端理论估算</button>
         <canvas class="spring" id="spring" aria-hidden="true"></canvas>
@@ -159,14 +215,154 @@
       </section>
     </div>
     <footer>
-      <span>校准范围（等效距离） <strong id="calibrated-range">35–93 in</strong></span>
-      <span>基准高度 <strong>1.09 m</strong></span>
+      <span><span data-i18n="calibration">校准范围（等效距离）</span> <strong id="calibrated-range">35–93 in</strong></span>
+      <span><span data-i18n="referenceHeight">基准高度</span> <strong>1.09 m</strong></span>
     </footer>
     <p class="hint" id="data-notice" hidden></p>
     <noscript>请启用浏览器的 JavaScript 以进行计算。</noscript>
   </main>
   <script>
     "use strict";
+    const localeText = {
+      "zh-CN": {
+        pageTitle: "弹簧拉伸计算器",
+        language: "界面语言",
+        heading: "弹簧拉伸计算器",
+        parameters: "实验参数",
+        reset: "重置",
+        distance: "目标水平距离",
+        distancePlaceholder: "输入距离",
+        distanceUnits: "水平距离单位",
+        inches: "英寸",
+        centimetres: "厘米",
+        distanceIn: "目标水平距离（英寸）",
+        distanceCm: "目标水平距离（厘米）",
+        height: "发射高度",
+        heightInMetres: "发射高度（米）",
+        heightPlaceholder: "输入高度",
+        heightHint: "弹簧释放处到落面的垂直高度差。",
+        customSpring: "换用另一根弹簧",
+        springK: "劲度系数 k",
+        springKAccessible: "劲度系数 k（牛顿每米）",
+        springMass: "弹簧质量",
+        springMassAccessible: "弹簧质量（克）",
+        springHint: "原弹簧的参考值为 6.5 N/m、24.95 g，取自尚未复核的旧记录。",
+        springTheory: "换用弹簧的理论估算，未经实测。假定释放时的能量转换效率相近。",
+        springInvalid: "劲度系数和弹簧质量须为大于 0 的有限数值。",
+        springOverflow: "换算结果超出可表示的数值范围。",
+        result: "所需弹簧拉伸长度",
+        nearResult: "近端理论拉伸长度",
+        farResult: "远端外推估算",
+        customResult: "新弹簧拉伸量估算",
+        revealNear: "查看近端理论估算",
+        hideNear: "收起理论估算",
+        copy: "复制结果",
+        copiedButton: "已复制",
+        manualButton: "请手动复制选中结果",
+        copiedStatus: "已复制 {text}",
+        manualStatus: "请手动复制选中的结果。",
+        calibration: "校准范围（等效距离）",
+        referenceHeight: "基准高度",
+        javascript: "请启用浏览器的 JavaScript 以进行计算。",
+        distanceEquivalent: "相当于 {value} {unit}",
+        conversionHint: "切换 in / cm 可自动换算距离。",
+        invalidDistance: "目标距离须为大于 0 的有限数值。",
+        enterDistance: "请输入目标水平距离。",
+        invalidHeight: "发射高度须为大于 0 的有限数值。",
+        enterHeight: "请输入发射高度。",
+        nearWarning: "未经实测。假设小拉伸时等效距离与拉伸量成正比，忽略起动阈值。",
+        belowRange: "超出实验校准范围。等效距离低于 {value} in。",
+        farWarning: "超出实验校准范围。区间来自三种模型，未经实测，实际误差未知。",
+        aboveRange: "超出可估算范围。最大等效距离为 {value} in。",
+        farFormula: "远距离公式",
+        interpolation: "分段线性插值",
+        inRangeSummary: "{model} · 等效距离 {value} in",
+        heightEstimate: "{model} · 高度修正为理论估算",
+        conversionOverflow: "该数值超出单位换算的数值范围。",
+        nearQualifier: "（近端理论估算，未经实测）",
+        farQualifier: "（远端外推估算，未经实测）",
+        customQualifier: "（新弹簧理论估算，未经实测）",
+        dataNotice: "扩展数据未载入，正在使用原校准数据。{error}",
+        dataInvalid: "请核对拉伸量、高度及实测距离。",
+        dataOverflow: "实测记录超出数值范围。",
+        dataExtent: "扩展组须在原近端或远端以外，且与对应端点的增减方向一致。",
+        dataMonotonic: "实测组的均值无法形成单调校准曲线，请复核记录。"
+      },
+      en: {
+        pageTitle: "Spring Launcher Calculator",
+        language: "Interface language",
+        heading: "Spring Launcher Calculator",
+        parameters: "Experiment settings",
+        reset: "Reset",
+        distance: "Target horizontal distance",
+        distancePlaceholder: "Enter distance",
+        distanceUnits: "Horizontal distance units",
+        inches: "Inches",
+        centimetres: "Centimetres",
+        distanceIn: "Target horizontal distance (inches)",
+        distanceCm: "Target horizontal distance (centimetres)",
+        height: "Release height",
+        heightInMetres: "Release height (metres)",
+        heightPlaceholder: "Enter height",
+        heightHint: "Vertical distance from the release point to the landing surface.",
+        customSpring: "Use a different spring",
+        springK: "Spring constant k",
+        springKAccessible: "Spring constant k (newtons per metre)",
+        springMass: "Spring mass",
+        springMassAccessible: "Spring mass (grams)",
+        springHint: "Reference values from unverified earlier records are 6.5 N/m and 24.95 g.",
+        springTheory: "Untested estimate for a different spring. Assumes similar release efficiency.",
+        springInvalid: "Spring constant and mass must be positive finite numbers.",
+        springOverflow: "The result exceeds the numerical range.",
+        result: "Required spring extension",
+        nearResult: "Short-distance extension estimate",
+        farResult: "Long-distance extrapolation",
+        customResult: "Estimated extension for the new spring",
+        revealNear: "Show short-distance estimate",
+        hideNear: "Hide short-distance estimate",
+        copy: "Copy result",
+        copiedButton: "Copied",
+        manualButton: "Copy the selected result",
+        copiedStatus: "Copied {text}",
+        manualStatus: "Please copy the selected result manually.",
+        calibration: "Calibrated range (equivalent distance)",
+        referenceHeight: "Reference height",
+        javascript: "Enable JavaScript in your browser to use the calculator.",
+        distanceEquivalent: "Equivalent to {value} {unit}",
+        conversionHint: "Switch between in and cm to convert the distance automatically.",
+        invalidDistance: "Target distance must be a positive finite number.",
+        enterDistance: "Enter the target horizontal distance.",
+        invalidHeight: "Release height must be a positive finite number.",
+        enterHeight: "Enter the release height.",
+        nearWarning: "Untested. Assumes distance is proportional to small extensions and ignores any release threshold.",
+        belowRange: "Outside the calibrated range. Equivalent distance is below {value} in.",
+        farWarning: "Outside the calibrated range. Three models give this untested estimate. The actual error is unknown.",
+        aboveRange: "Outside the estimate range. The maximum equivalent distance is {value} in.",
+        farFormula: "Long-distance formula",
+        interpolation: "Piecewise linear interpolation",
+        inRangeSummary: "{model} · Equivalent distance {value} in",
+        heightEstimate: "{model} · Theoretical height correction",
+        conversionOverflow: "This value exceeds the numerical range for unit conversion.",
+        nearQualifier: " (short-distance estimate, untested)",
+        farQualifier: " (long-distance extrapolation, untested)",
+        customQualifier: " (different spring estimate, untested)",
+        dataNotice: "Using the original calibration because the additional data could not be loaded. {error}",
+        dataInvalid: "Check the extension, height and measured distances.",
+        dataOverflow: "A measured value exceeds the numerical range.",
+        dataExtent: "Additional groups must lie beyond either original endpoint and follow the same direction of change.",
+        dataMonotonic: "The measured group averages do not form an increasing calibration curve. Check the records."
+      }
+    };
+
+    const localeKey = "spring-calculator-language";
+    let locale = "zh-CN";
+    try {
+      if (localStorage.getItem(localeKey) === "en") locale = "en";
+    } catch { /* Language switching still works when storage is unavailable. */ }
+    function t(key, values = {}) {
+      return localeText[locale][key].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));
+    }
+
     // The spring itself is released. Stretch (cm) is extension from its relaxed length.
     // Measured at 1.09 m. Each row contains [extension in cm, three horizontal distances in inches].
     const trials = [
@@ -213,11 +409,11 @@
       const positive = n => Number.isFinite(n) && n > 0;
       for (const {stretchCm, heightM, distancesIn} of additionalTrials) {
         if (!positive(stretchCm) || !positive(heightM) || !Array.isArray(distancesIn)
-            || !distancesIn.length || !distancesIn.every(positive)) throw new Error("请核对拉伸量、高度及实测距离。");
+            || !distancesIn.length || !distancesIn.every(positive)) throw new Error("dataInvalid");
         const group = groups.get(stretchCm) || { count: 0, mean: 0 };
         for (const r of distancesIn) {
           const d = r / heightScaleAt(heightM);
-          if (!positive(d)) throw new Error("实测记录超出数值范围。");
+          if (!positive(d)) throw new Error("dataOverflow");
           group.mean += (d - group.mean) / ++group.count;
         }
         groups.set(stretchCm, group);
@@ -228,23 +424,21 @@
         if ((mean < basePoints[0][0] && x < basePoints[0][1]) || (mean > farFit.max && x > 30)) {
           extra.push([mean, x]);
         } else {
-          throw new Error("扩展组须在原近端或远端以外，且与对应端点的增减方向一致。");
+          throw new Error("dataExtent");
         }
       }
       const ordered = basePoints.concat(extra).sort((a, b) => a[0] - b[0]);
       for (let i = 1; i < ordered.length; i++) {
         if (ordered[i][0] <= ordered[i-1][0] || ordered[i][1] <= ordered[i-1][1])
-          throw new Error("实测组的均值无法形成单调校准曲线，请复核记录。");
+          throw new Error("dataMonotonic");
       }
       return ordered;
     }
-    let points;
+    let points, calibrationIssue;
     try { points = expandedPoints(); }
     catch (error) {
       points = basePoints;
-      const notice = document.getElementById("data-notice");
-      notice.textContent = "正在使用原校准数据。扩展数据未载入：" + error.message;
-      notice.hidden = false;
+      calibrationIssue = Object.hasOwn(localeText["zh-CN"], error.message) ? error.message : "dataInvalid";
     }
     const low = points[0][0], high = points[points.length - 1][0];
 
@@ -266,9 +460,12 @@
 
     const byId = id => document.getElementById(id);
     const distance = byId("distance"), height = byId("height");
+    const customSpring = byId("custom-spring"), springK = byId("spring-k"), springMass = byId("spring-mass");
+    const originalK = Number(springK.defaultValue), originalMass = Number(springMass.defaultValue);
     const result = byId("result"), message = byId("message"), copy = byId("copy");
     const panel = document.querySelector(".readout");
     const unitButtons = { in: byId("unit-in"), cm: byId("unit-cm") };
+    const localeButtons = { en: byId("lang-en"), "zh-CN": byId("lang-zh") };
     const formatResult = new Intl.NumberFormat("en", {
       useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1
     });
@@ -280,6 +477,7 @@
     let farEstimate = null;
     let nearEnabled = false;
     let isNearEstimate = false;
+    let isCustomEstimate = false;
     let copyRevision = 0;
 
     function positiveNumber(text) {
@@ -295,22 +493,51 @@
     function displayedInput(n) {
       return String(Number(n.toPrecision(15)));
     }
+    function formattedLength(x) {
+      return x >= 10000 ? x.toExponential(1) : formatResult.format(x);
+    }
+
+    function renderLocale() {
+      document.documentElement.lang = locale;
+      document.title = t("pageTitle");
+      for (const [key, button] of Object.entries(localeButtons)) button.setAttribute("aria-pressed", String(key === locale));
+      document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+      document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => { el.placeholder = t(el.dataset.i18nPlaceholder); });
+      const notice = byId("data-notice");
+      notice.hidden = !calibrationIssue;
+      if (calibrationIssue) notice.textContent = t("dataNotice", {error: t(calibrationIssue)});
+      render();
+    }
+    for (const [key, button] of Object.entries(localeButtons)) {
+      button.addEventListener("click", () => {
+        locale = key;
+        try { localStorage.setItem(localeKey, key); } catch { /* The active locale is kept in memory. */ }
+        renderLocale();
+      });
+    }
 
     // The horizontal-flight assumption concerns the free spring's centre of mass.
     // The reference series does not independently verify transfer to other heights.
     function render() {
       copyRevision++;
-      byId("copy-label").textContent = "复制结果";
+      byId("copy-label").textContent = t("copy");
       byId("copy-status").textContent = "";
       const raw = positiveNumber(entered.text);
       const h = positiveNumber(height.value);
+      const useCustom = customSpring.checked;
+      const k = useCustom ? positiveNumber(springK.value) : originalK;
+      const mass = useCustom ? positiveNumber(springMass.value) : originalMass;
+      byId("spring-settings").hidden = !useCustom;
+      springK.setAttribute("aria-invalid", String(useCustom && k === null));
+      springMass.setAttribute("aria-invalid", String(useCustom && mass === null));
       const other = unit === "in" ? "cm" : "in";
       const otherValue = raw === null ? null : converted(raw, entered.unit, other);
       const hint = byId("distance-hint");
       hint.textContent = otherValue > 0 && Number.isFinite(otherValue)
-        ? "相当于 " + displayedInput(otherValue) + " " + other
-        : "切换 in / cm 可自动换算距离。";
-      distance.setAttribute("aria-label", "目标水平距离（" + (unit === "in" ? "英寸" : "厘米") + "）");
+        ? t("distanceEquivalent", {value: displayedInput(otherValue), unit: other})
+        : t("conversionHint");
+      distance.setAttribute("aria-label", t(unit === "in" ? "distanceIn" : "distanceCm"));
       distance.setAttribute("aria-invalid", String(raw === null && entered.text.trim() !== ""));
       height.setAttribute("aria-invalid", String(h === null && height.value.trim() !== ""));
       lastExtension = null;
@@ -318,9 +545,11 @@
       let belowRange = false;
       isNearEstimate = false;
       if (raw === null) {
-        message.textContent = entered.text.trim() ? "目标距离须为大于 0 的有限数值。" : "请输入目标水平距离。";
+        message.textContent = t(entered.text.trim() ? "invalidDistance" : "enterDistance");
       } else if (h === null) {
-        message.textContent = height.value.trim() ? "发射高度须为大于 0 的有限数值。" : "请输入发射高度。";
+        message.textContent = t(height.value.trim() ? "invalidHeight" : "enterHeight");
+      } else if (k === null || mass === null) {
+        message.textContent = t("springInvalid");
       } else {
         const inches = converted(raw, entered.unit, "in");
         const heightScale = heightScaleAt(h);
@@ -336,40 +565,59 @@
             // and a constant fraction going into horizontal centre-of-mass motion.
             // The origin is a model constraint, never an experimental calibration point.
             lastExtension = points[0][1] * ((inches / heightScale) / low);
-            message.textContent = "未经实测 · 假设小拉伸时等效距离与拉伸量成正比，忽略起动阈值。";
+            message.textContent = t("nearWarning");
           } else {
-            message.textContent = "超出实验校准范围：等效距离低于 " + displayedInput(low) + " in。";
+            message.textContent = t("belowRange", {value: displayedInput(low)});
           }
         } else if (raw > maxRaw) {
           const estimateMaxRaw = converted(farEstimateLimit * heightScale, "in", entered.unit);
           if (raw <= estimateMaxRaw) {
             const d = Math.min(farEstimateLimit, inches / heightScale);
             farEstimate = farEstimateAt(d);
-            message.textContent = "超出实验校准范围。区间来自三种模型，未经实测，实际误差未知。";
+            message.textContent = t("farWarning");
           } else {
-            message.textContent = "超出可估算范围。最大等效距离为 " + displayedInput(Math.max(high, farEstimateLimit)) + " in。";
+            message.textContent = t("aboveRange", {value: displayedInput(Math.max(high, farEstimateLimit))});
           }
         } else {
           const d = Math.min(high, Math.max(low, inches / heightScale));
           lastExtension = extensionAt(d);
-          const model = d >= farFit.join && d <= farFit.max ? "远距离公式" : "分段线性插值";
-          message.textContent = h === referenceHeight ? model + " · 等效距离 " + displayedInput(d) + " in"
-            : model + " · 高度修正为理论估算";
+          const model = t(d >= farFit.join && d <= farFit.max ? "farFormula" : "interpolation");
+          message.textContent = h === referenceHeight
+            ? t("inRangeSummary", {model, value: displayedInput(d)}) : t("heightEstimate", {model});
+        }
+      }
+      isCustomEstimate = useCustom && (lastExtension !== null || farEstimate !== null);
+      if (isCustomEstimate) {
+        // Both masses are in g and both spring constants in N/m, so the units cancel.
+        // Equal fractions of elastic energy are assumed to become horizontal kinetic energy.
+        const scale = (Math.sqrt(mass) / Math.sqrt(originalMass)) * (Math.sqrt(originalK) / Math.sqrt(k));
+        const scaled = (farEstimate ?? [lastExtension]).map(x => x * scale);
+        if (!Number.isFinite(scale) || scale <= 0 || !scaled.every(Number.isFinite)) {
+          lastExtension = farEstimate = null;
+          isCustomEstimate = isNearEstimate = nearEnabled = false;
+          message.textContent = t("springOverflow");
+        } else if (farEstimate) {
+          farEstimate = scaled;
+        } else {
+          lastExtension = scaled[0];
         }
       }
       if (!belowRange) nearEnabled = false;
       byId("near-toggle").hidden = !belowRange;
       byId("near-toggle").setAttribute("aria-pressed", String(isNearEstimate));
-      byId("near-toggle").textContent = isNearEstimate ? "收起理论估算" : "查看近端理论估算";
+      byId("near-toggle").textContent = t(isNearEstimate ? "hideNear" : "revealNear");
       const isFarEstimate = farEstimate !== null;
-      byId("result-title").textContent = isFarEstimate ? "远端外推估算" :
-        isNearEstimate ? "近端理论拉伸长度" : "所需弹簧拉伸长度";
+      const resultKey = isFarEstimate ? "farResult" :
+        isNearEstimate ? "nearResult" : isCustomEstimate ? "customResult" : "result";
+      byId("result-title").textContent = t(resultKey);
+      byId("spring-note").hidden = !isCustomEstimate;
       panel.dataset.near = String(belowRange);
       panel.dataset.far = String(isFarEstimate);
-      panel.dataset.estimated = String(isNearEstimate || isFarEstimate);
-      const formatted = lastExtension === null ? "—" : formatResult.format(lastExtension);
-      result.textContent = isFarEstimate ? farEstimate.map(x => formatResult.format(x)).join("–") :
-        isNearEstimate && formatted === "0.0" ? "<0.1" : formatted;
+      panel.dataset.custom = String(isCustomEstimate);
+      panel.dataset.estimated = String(isNearEstimate || isFarEstimate || isCustomEstimate);
+      const formatted = lastExtension === null ? "—" : formattedLength(lastExtension);
+      result.textContent = isFarEstimate ? farEstimate.map(formattedLength).join("–") :
+        (isNearEstimate || isCustomEstimate) && formatted === "0.0" ? "<0.1" : formatted;
       copy.disabled = lastExtension === null && !isFarEstimate;
       panel.dataset.valid = String(!copy.disabled);
       drawSpring();
@@ -381,7 +629,7 @@
       const nextValue = n === null ? null : converted(n, entered.unit, next);
       // For values beyond the numeric limits, keep the original number and unit editable.
       if (nextValue !== null && (!Number.isFinite(nextValue) || nextValue === 0)) {
-        message.textContent = "该数值超出单位换算的数值范围。";
+        message.textContent = t("conversionOverflow");
         return;
       }
       unit = next;
@@ -396,10 +644,16 @@
     });
     distance.addEventListener("input", () => { entered = { text: distance.value, unit }; render(); });
     height.addEventListener("input", render);
+    customSpring.addEventListener("change", render);
+    springK.addEventListener("input", render);
+    springMass.addEventListener("input", render);
     byId("reset").addEventListener("click", () => {
       unit = "in";
       distance.value = distance.defaultValue;
       height.value = height.defaultValue;
+      customSpring.checked = false;
+      springK.value = springK.defaultValue;
+      springMass.value = springMass.defaultValue;
       entered = { text: distance.value, unit };
       unitButtons.in.setAttribute("aria-pressed", "true");
       unitButtons.cm.setAttribute("aria-pressed", "false");
@@ -420,8 +674,8 @@
     copy.addEventListener("click", async () => {
       if (copy.disabled) return;
       const revision = ++copyRevision;
-      const qualifier = farEstimate ? "（远端外推估算，未经实测）" :
-        isNearEstimate ? "（近端理论估算，未经实测）" : "";
+      const qualifier = (farEstimate ? t("farQualifier") : isNearEstimate ? t("nearQualifier") : "") +
+        (isCustomEstimate ? t("customQualifier") : "");
       const text = result.textContent + " cm" + qualifier;
       let success = false;
       try {
@@ -438,8 +692,8 @@
         selection.removeAllRanges();
         selection.addRange(range);
       }
-      byId("copy-label").textContent = success ? "已复制" : "请手动复制选中结果";
-      byId("copy-status").textContent = success ? "已复制 " + text : "请手动复制选中的结果。";
+      byId("copy-label").textContent = t(success ? "copiedButton" : "manualButton");
+      byId("copy-status").textContent = success ? t("copiedStatus", {text}) : t("manualStatus");
     });
 
     // Schematic spring, not a scale drawing. Pitch follows the current extension.
@@ -474,7 +728,7 @@
     }
     window.addEventListener("resize", drawSpring);
     byId("calibrated-range").textContent = displayedInput(low) + "–" + displayedInput(high) + " in";
-    render();
+    renderLocale();
   </script>
 </body>
 </html>
