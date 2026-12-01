@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ef">
+  <title>Spring Launcher Calculator · 弹簧拉伸计算器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #192f2a; --muted: #5b6b62; --line: #d8ded3;
+      --forest: #153f34; --paper: #f5f5ef; --lime: #d2f293;
+      font: 16px/1.55 "Instrument Sans", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--ink); background: var(--paper);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; }
+    main { width: min(100%, 956px); padding: 54px 30px; }
+    header { margin-bottom: 30px; }
+    .english-title { display: flex; align-items: center; gap: 11px; color: #465e4e;
+      font-size: 14px; font-weight: 600; letter-spacing: .035em; }
+    .mark { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 9px;
+      background: var(--forest); color: var(--lime); font: italic 600 22px/1 Georgia, serif; }
+    h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.19; letter-spacing: -.035em; margin: 14px 0 0; }
+    h2 { margin: 0; font-size: 17px; font-weight: 650; }
+    button, input { font: inherit; }
+    button { cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 3px solid #a75b13; outline-offset: 3px; }
+    .calculator { display: grid; grid-template-columns: 1.04fr 1fr; overflow: hidden;
+      background: #fffffc; border: 1px solid #cdd6c9; border-radius: 19px;
+      box-shadow: 0 5px 16px -12px #18372c55; }
+    .inputs, .readout { padding: 30px 32px; min-width: 0; }
+    .inputs { display: flex; flex-direction: column; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 15px; border-bottom: 1px solid var(--line); }
+    .reset { display: inline-flex; align-items: center; gap: 7px; min-height: 38px;
+      color: var(--muted); background: transparent; border: 0; border-radius: 5px; padding: 4px 3px 4px 8px; font-size: 14px; }
+    .reset:hover { color: var(--forest); background: #eff4ec; }
+    .reset-icon { font: 24px/1 Arial, sans-serif; }
+    .field { margin-top: 23px; }
+    .field label { display: inline-block; font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+    .input-box { display: flex; align-items: center; width: 100%; min-height: 61px;
+      border: 1px solid #bfcabd; border-radius: 9px; background: #fff; padding: 0 9px 0 14px; }
+    .input-box:focus-within { border-color: #438567; box-shadow: 0 0 0 2px #d9e8d8; }
+    .input-box:has(input[aria-invalid="true"]) { border-color: #a74d27; }
+    input { flex: 1; width: 0; min-width: 0; height: 54px; border: 0; padding: 0;
+      outline: none; color: var(--ink); background: transparent; font: 500 28px/1.2 "Bahnschrift", "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums; }
+    input::placeholder { color: #869189; font-size: 17px; }
+    .units { display: flex; flex: none; gap: 2px; padding: 3px; border-radius: 7px; background: #eff2eb; }
+    .units button { min-width: 42px; height: 36px; padding: 0 8px; font-size: 15px; font-weight: 600;
+      border: 0; border-radius: 5px; background: transparent; color: #526456; }
+    .units button[aria-pressed="true"] { color: #fff; background: var(--forest); }
+    .unit { font-size: 17px; font-weight: 550; color: var(--muted); padding-right: 8px; }
+    .hint { margin: 6px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .readout { position: relative; isolation: isolate; display: flex; flex-direction: column;
+      background: #153f34; color: #fbfff4; }
+    .readout h2 { font-size: 16px; line-height: 1.6; color: #e4efdf; }
+    .number-row { display: flex; align-items: baseline; gap: 12px; margin: 10px 0 0; }
+    #result { font: 500 clamp(66px, 8vw, 96px)/1.04 "Bahnschrift", "Segoe UI", sans-serif;
+      letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+    .result-unit { color: #bdcebf; font-size: 24px; }
+    .readout[data-valid="false"] .result-unit { visibility: hidden; }
+    #message { color: #d1e2d1; font-size: 13px; margin: 8px 0 0; overflow-wrap: anywhere; }
+    .readout[data-valid="false"] #message { color: #ffdfa6; }
+    .spring { width: 100%; height: 82px; display: block; margin: auto 0; }
+    .copy { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 44px;
+      margin-top: 8px; border: 1px solid transparent; border-radius: 8px;
+      background: var(--lime); color: #203723; font-size: 15px; font-weight: 650; }
+    .copy:hover:enabled { background: #def7aa; }
+    .copy:disabled { background: #315447; color: #c2cec2; cursor: default; }
+    .near-toggle { align-self: flex-start; margin: 7px 0 12px; padding: 5px 0;
+      background: transparent; color: var(--lime); border: 0; text-decoration: underline;
+      text-underline-offset: .22em; font-size: 14px; }
+    .readout[data-near="true"] .spring { display: none; }
+    .readout[data-near="true"] .copy { margin-top: auto; }
+    .readout[data-estimated="true"] #message { color: #ffdfa6; }
+    #data-notice { color: #85471c; }
+    .copy-icon { position: relative; width: 13px; height: 15px; border: 1.5px solid currentColor; border-radius: 2px; }
+    .copy-icon::before { content: ""; position: absolute; inset: -4px 2px 2px -4px;
+      border-top: 1.5px solid currentColor; border-left: 1.5px solid currentColor; border-radius: 2px 0 0 0; }
+    footer { display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
+      margin: 16px 2px 0; color: var(--muted); font-size: 13px; }
+    footer strong { color: #354e3f; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; border: 0; }
+    @media (max-width: 660px) {
+      main { max-width: 470px; padding: 27px 17px; }
+      header { margin-bottom: 20px; }
+      .calculator { grid-template-columns: 1fr; border-radius: 15px; }
+      .inputs, .readout { padding: 20px 22px; }
+      .panel-head { padding-bottom: 8px; }
+      .field { margin-top: 14px; }
+      .input-box { min-height: 50px; }
+      input { height: 48px; }
+      .readout { min-height: 216px; }
+      .number-row { margin-top: 5px; }
+      #result { font-size: 68px; }
+      .spring { position: absolute; bottom: 94px; right: 18px; width: 34%; height: 50px; z-index: -1; }
+      #message { margin-top: 5px; }
+      .copy { margin-top: auto; }
+      footer { flex-wrap: wrap; gap: 3px 14px; margin-top: 12px; }
+    }
+    @media (max-width: 360px) {
+      main { padding: 18px 12px; }
+      .inputs, .readout { padding: 16px; }
+      .spring { width: 25%; right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="english-title" lang="en"><span class="mark" aria-hidden="true">x</span>Spring Launcher Calculator</div>
+      <h1>弹簧拉伸计算器</h1>
+    </header>
+    <div class="calculator">
+      <section class="inputs" aria-labelledby="input-title">
+        <div class="panel-head">
+          <h2 id="input-title">实验参数</h2>
+          <button type="button" class="reset" id="reset"><span class="reset-icon" aria-hidden="true">↺</span>重置</button>
+        </div>
+        <div class="field">
+          <label for="distance">目标水平距离</label>
+          <div class="input-box">
+            <input id="distance" type="text" inputmode="decimal" value="43" autocomplete="off"
+              spellcheck="false" placeholder="输入距离" aria-describedby="distance-hint">
+            <div class="units" role="group" aria-label="水平距离单位">
+              <button type="button" id="unit-in" aria-label="英寸" aria-pressed="true">in</button>
+              <button type="button" id="unit-cm" aria-label="厘米" aria-pressed="false">cm</button>
+            </div>
+          </div>
+          <p id="distance-hint" class="hint"></p>
+        </div>
+        <div class="field">
+          <label for="height">发射高度</label>
+          <div class="input-box">
+            <input id="height" type="text" inputmode="decimal" value="1.09" autocomplete="off" spellcheck="false"
+              aria-label="发射高度（米）" aria-describedby="height-hint" placeholder="输入高度">
+            <span class="unit" aria-hidden="true">m</span>
+          </div>
+          <p id="height-hint" class="hint">弹簧释放处到落面的垂直高度差。</p>
+        </div>
+      </section>
+      <section class="readout" aria-labelledby="result-title" data-valid="false">
+        <h2 id="result-title">所需弹簧拉伸长度</h2>
+        <div aria-live="polite" aria-atomic="true">
+          <div class="number-row"><span id="result">—</span><span class="result-unit">cm</span></div>
+          <p id="message"></p>
+        </div>
+        <button type="button" id="near-toggle" class="near-toggle" aria-pressed="false" hidden>查看近端理论估算</button>
+        <canvas class="spring" id="spring" aria-hidden="true"></canvas>
+        <button type="button" class="copy" id="copy" disabled><span class="copy-icon" aria-hidden="true"></span><span id="copy-label">复制结果</span></button>
+        <span class="sr" id="copy-status" role="status"></span>
+      </section>
+    </div>
+    <footer>
+      <span>校准范围（等效距离） <strong id="calibrated-range">35–93 in</strong></span>
+      <span>基准高度 <strong>1.09 m</strong></span>
+    </footer>
+    <p class="hint" id="data-notice" hidden></p>
+    <noscript>请启用浏览器的 JavaScript 以进行计算。</noscript>
+  </main>
+  <script>
+    "use strict";
+    // The spring itself is released. Stretch (cm) is extension from its relaxed length.
+    // Measured at 1.09 m. Each row contains [extension in cm, three horizontal distances in inches].
+    const trials = [
+      [12,   [34, 35, 36]],
+      [14,   [40, 39, 38.5]],
+      [14.7, [40, 39, 41]],
+      [15.1, [42, 44, 46]],
+      [16,   [50, 55, 47]],
+      [18,   [57, 54, 55]],
+      [22,   [64, 65, 63]]
+    ];
+    const referenceHeight = 1.09;
+    const cmPerInch = 2.54;
+    // 扩展校准：把这根弹簧在原区间以外的实测组添加到下方数组。
+    // 每项含 stretchCm（拉伸量）、heightM（发射高度）、distancesIn（实测距离数组）。
+    // 可用不同高度。同一拉伸量的记录会先逐次换算到基准高度，再合并求均值。
+    // 仅填写真实测量值；计算器的预测不能当作实测点回填。
+    const additionalTrials = [];
+    // Old far-distance fit, with x in cm and D in inches. Observed endpoint: 30 cm at 93 in.
+    // 80 in is a formula-derived join (about 26.793 cm), not another three-trial mean.
+    const farFit = { join: 80, max: 93, offset: 28.7, slope: 4.057 };
+    const farExtension = d => (d + farFit.offset) / farFit.slope;
+    const basePoints = trials.map(([extension, repeats]) => [
+      repeats.reduce((sum, r) => sum + r, 0) / repeats.length, extension
+    ]);
+    basePoints.push([farFit.join, farExtension(farFit.join)], [farFit.max, farExtension(farFit.max)]);
+
+    function heightScaleAt(h) {
+      return h < 1e-307 ? Math.sqrt(h) / Math.sqrt(referenceHeight) : Math.sqrt(h / referenceHeight);
+    }
+    function expandedPoints() {
+      const groups = new Map();
+      const positive = n => Number.isFinite(n) && n > 0;
+      for (const {stretchCm, heightM, distancesIn} of additionalTrials) {
+        if (!positive(stretchCm) || !positive(heightM) || !Array.isArray(distancesIn)
+            || !distancesIn.length || !distancesIn.every(positive)) throw new Error("请核对拉伸量、高度及实测距离。");
+        const group = groups.get(stretchCm) || { count: 0, mean: 0 };
+        for (const r of distancesIn) {
+          const d = r / heightScaleAt(heightM);
+          if (!positive(d)) throw new Error("实测记录超出数值范围。");
+          group.mean += (d - group.mean) / ++group.count;
+        }
+        groups.set(stretchCm, group);
+      }
+      const extra = [];
+      for (const [x, {mean}] of groups) {
+        // 30 cm is the measured far endpoint; farExtension(93) retains the specified fit.
+        if ((mean < basePoints[0][0] && x < basePoints[0][1]) || (mean > farFit.max && x > 30)) {
+          extra.push([mean, x]);
+        } else {
+          throw new Error("扩展组须在原近端或远端以外，且与对应端点的增减方向一致。");
+        }
+      }
+      const ordered = basePoints.concat(extra).sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < ordered.length; i++) {
+        if (ordered[i][0] <= ordered[i-1][0] || ordered[i][1] <= ordered[i-1][1])
+          throw new Error("实测组的均值无法形成单调校准曲线，请复核记录。");
+      }
+      return ordered;
+    }
+    let points;
+    try { points = expandedPoints(); }
+    catch (error) {
+      points = basePoints;
+      const notice = document.getElementById("data-notice");
+      notice.textContent = "正在使用原校准数据。扩展数据未载入：" + error.message;
+      notice.hidden = false;
+    }
+    const low = points[0][0], high = points[points.length - 1][0];
+
+    function extensionAt(d) {
+      if (!Number.isFinite(d) || d < low || d > high) return null;
+      if (d >= farFit.join && d <= farFit.max) return farExtension(d);
+      for (let i = 1; i < points.length; i++) {
+        const [d1, x1] = points[i - 1];
+        const [d2, x2] = points[i];
+        if (d <= d2) {
+          // The original measured extensions are whole millimetres. Interpolating in mm
+          // avoids subtracting nearly equal binary fractions such as 15.1 and 14.7.
+          const mm1 = x1 * 10, mm2 = x2 * 10;
+          return (mm1 + (d - d1) * (mm2 - mm1) / (d2 - d1)) / 10;
+        }
+      }
+      return null;
+    }
+
+    const byId = id => document.getElementById(id);
+    const distance = byId("distance"), height = byId("height");
+    const result = byId("result"), message = byId("message"), copy = byId("copy");
+    const panel = document.querySelector(".readout");
+    const unitButtons = { in: byId("unit-in"), cm: byId("unit-cm") };
+    const formatResult = new Intl.NumberFormat("en", {
+      useGrouping: false, minimumFractionDigits: 1, maximumFractionDigits: 1
+    });
+    let unit = "in";
+    // Keep the last user-entered distance, its original text and unit. Switching units is
+    // a display operation and never feeds rounded figures back into the model.
+    let entered = { text: distance.value, unit };
+    let lastExtension = null;
+    let nearEnabled = false;
+    let isNearEstimate = false;
+    let copyRevision = 0;
+
+    function positiveNumber(text) {
+      const normalized = text.normalize("NFKC").trim();
+      if (!/^[+\-]?(?:\d+\.?\d*|\.\d+)(?:e[+\-]?\d+)?$/i.test(normalized)) return null;
+      const n = Number(normalized);
+      return Number.isFinite(n) && n > 0 ? n : null;
+    }
+    function converted(n, from, to) {
+      if (from === to) return n;
+      return to === "cm" ? n * cmPerInch : n / cmPerInch;
+    }
+    function displayedInput(n) {
+      return String(Number(n.toPrecision(15)));
+    }
+
+    // The horizontal-flight assumption concerns the free spring's centre of mass.
+    // The reference series does not independently verify transfer to other heights.
+    function render() {
+      copyRevision++;
+      byId("copy-label").textContent = "复制结果";
+      byId("copy-status").textContent = "";
+      const raw = positiveNumber(entered.text);
+      const h = positiveNumber(height.value);
+      const other = unit === "in" ? "cm" : "in";
+      const otherValue = raw === null ? null : converted(raw, entered.unit, other);
+      const hint = byId("distance-hint");
+      hint.textContent = otherValue > 0 && Number.isFinite(otherValue)
+        ? "相当于 " + displayedInput(otherValue) + " " + other
+        : "切换 in / cm 可自动换算距离。";
+      distance.setAttribute("aria-label", "目标水平距离（" + (unit === "in" ? "英寸" : "厘米") + "）");
+      distance.setAttribute("aria-invalid", String(raw === null && entered.text.trim() !== ""));
+      height.setAttribute("aria-invalid", String(h === null && height.value.trim() !== ""));
+      lastExtension = null;
+      let belowRange = false;
+      isNearEstimate = false;
+      if (raw === null) {
+        message.textContent = entered.text.trim() ? "目标距离须为大于 0 的有限数值。" : "请输入目标水平距离。";
+      } else if (h === null) {
+        message.textContent = height.value.trim() ? "发射高度须为大于 0 的有限数值。" : "请输入发射高度。";
+      } else {
+        const inches = converted(raw, entered.unit, "in");
+        const heightScale = heightScaleAt(h);
+        // Compare in the user's original unit: an out-of-range measurement must not
+        // become an endpoint just because the height conversion rounded it there.
+        const minRaw = converted(low * heightScale, "in", entered.unit);
+        const maxRaw = converted(high * heightScale, "in", entered.unit);
+        if (raw < minRaw) {
+          belowRange = true;
+          isNearEstimate = nearEnabled;
+          if (isNearEstimate) {
+            // Ideal low-stretch scenario: no preload or release threshold, Hookean energy
+            // and a constant fraction going into horizontal centre-of-mass motion.
+            // The origin is a model constraint, never an experimental calibration point.
+            lastExtension = points[0][1] * ((inches / heightScale) / low);
+            message.textContent = "未经实测 · 假设小拉伸时等效距离与拉伸量成正比，忽略起动阈值。";
+          } else {
+            message.textContent = "超出实验校准范围：等效距离低于 " + displayedInput(low) + " in。";
+          }
+        } else if (raw > maxRaw) {
+          message.textContent = "超出实验校准范围：最远校准点为 " + displayedInput(high) + " in。";
+        } else {
+          const d = Math.min(high, Math.max(low, inches / heightScale));
+          lastExtension = extensionAt(d);
+          const model = d >= farFit.join && d <= farFit.max ? "远距离公式" : "分段线性插值";
+          message.textContent = h === referenceHeight ? model + " · 等效距离 " + displayedInput(d) + " in"
+            : model + " · 高度修正为理论估算";
+        }
+      }
+      if (!belowRange) nearEnabled = false;
+      byId("near-toggle").hidden = !belowRange;
+      byId("near-toggle").setAttribute("aria-pressed", String(isNearEstimate));
+      byId("near-toggle").textContent = isNearEstimate ? "收起理论估算" : "查看近端理论估算";
+      byId("result-title").textContent = isNearEstimate ? "近端理论拉伸长度" : "所需弹簧拉伸长度";
+      panel.dataset.near = String(belowRange);
+      panel.dataset.estimated = String(isNearEstimate);
+      const formatted = lastExtension === null ? "—" : formatResult.format(lastExtension);
+      result.textContent = isNearEstimate && formatted === "0.0" ? "<0.1" : formatted;
+      copy.disabled = lastExtension === null;
+      panel.dataset.valid = String(lastExtension !== null);
+      drawSpring();
+    }
+
+    function selectUnit(next) {
+      if (next === unit) return;
+      const n = positiveNumber(entered.text);
+      const nextValue = n === null ? null : converted(n, entered.unit, next);
+      // For values beyond the numeric limits, keep the original number and unit editable.
+      if (nextValue !== null && (!Number.isFinite(nextValue) || nextValue === 0)) {
+        message.textContent = "该数值超出单位换算的数值范围。";
+        return;
+      }
+      unit = next;
+      distance.value = entered.unit === unit || n === null ? entered.text : displayedInput(nextValue);
+      for (const [key, button] of Object.entries(unitButtons)) button.setAttribute("aria-pressed", String(key === unit));
+      render();
+    }
+    for (const [key, button] of Object.entries(unitButtons)) button.addEventListener("click", () => selectUnit(key));
+    byId("near-toggle").addEventListener("click", () => {
+      nearEnabled = !nearEnabled;
+      render();
+    });
+    distance.addEventListener("input", () => { entered = { text: distance.value, unit }; render(); });
+    height.addEventListener("input", render);
+    byId("reset").addEventListener("click", () => {
+      unit = "in";
+      distance.value = distance.defaultValue;
+      height.value = height.defaultValue;
+      entered = { text: distance.value, unit };
+      unitButtons.in.setAttribute("aria-pressed", "true");
+      unitButtons.cm.setAttribute("aria-pressed", "false");
+      render();
+      distance.focus();
+      distance.select();
+    });
+
+    function fallbackCopy(text) {
+      const temp = document.createElement("textarea");
+      temp.value = text;
+      temp.setAttribute("readonly", "");
+      temp.className = "sr";
+      document.body.append(temp);
+      try { temp.select(); return document.execCommand("copy"); }
+      finally { temp.remove(); copy.focus(); }
+    }
+    copy.addEventListener("click", async () => {
+      if (lastExtension === null) return;
+      const revision = ++copyRevision;
+      const text = result.textContent + " cm" + (isNearEstimate ? "（近端理论估算，未经实测）" : "");
+      let success = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        success = true;
+      } catch {
+        try { success = fallbackCopy(text); } catch { /* Offer a manual selection below. */ }
+      }
+      if (revision !== copyRevision) return;
+      if (!success) {
+        const range = document.createRange();
+        range.selectNodeContents(isNearEstimate ? result.parentElement.parentElement : result.parentElement);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+      }
+      byId("copy-label").textContent = success ? "已复制" : "请手动复制选中结果";
+      byId("copy-status").textContent = success ? "已复制 " + text : "请手动复制选中的结果。";
+    });
+
+    // Schematic spring, not a scale drawing. Pitch follows the current extension.
+    const canvas = byId("spring");
+    function drawSpring() {
+      const ctx = canvas.getContext("2d");
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (!ctx || !w || !h) return;
+      const scale = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      const compact = w < 160, mid = h * .5;
+      const fraction = Math.min(1, Math.max(0, ((lastExtension ?? 12) - 12) / 18));
+      const span = w * (.47 + .35 * fraction);
+      const start = (w - span) / 2;
+      const rx = Math.min(w * .043, 13), ry = Math.min(h * .29, 22);
+      ctx.strokeStyle = "#5b806b"; ctx.lineWidth = .8;
+      ctx.setLineDash([3, 5]); ctx.beginPath(); ctx.moveTo(2, mid); ctx.lineTo(w - 2, mid); ctx.stroke(); ctx.setLineDash([]);
+      const turns = compact ? 7 : 10, steps = turns * 48;
+      let px = start + rx, py = mid;
+      for (let i = 1; i <= steps; i++) {
+        const t = (i / steps) * turns * Math.PI * 2;
+        const x = start + span * i / steps + rx * Math.cos(t);
+        const y = mid - ry * Math.sin(t);
+        const shade = (1 + Math.cos(t)) / 2;
+        ctx.strokeStyle = "hsl(82 48% " + (38 + 45 * shade) + "%)";
+        ctx.lineWidth = (compact ? 1.25 : 1.9) + .75 * shade;
+        ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(x, y); ctx.stroke();
+        px = x; py = y;
+      }
+    }
+    window.addEventListener("resize", drawSpring);
+    byId("calibrated-range").textContent = displayedInput(low) + "–" + displayedInput(high) + " in";
+    render();
+  </script>
+</body>
+</html>
