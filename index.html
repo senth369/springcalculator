@@ -95,7 +95,6 @@
       text-underline-offset: .22em; font-size: 14px; }
     .readout[data-near="true"] .spring { display: none; }
     .readout[data-near="true"] .copy { margin-top: auto; }
-    .readout[data-far="true"] #result { font-size: clamp(35px, 5vw, 62px); }
     .readout[data-custom="true"] .spring, .readout[data-far="true"] .spring { display: none; }
     .readout[data-custom="true"] .copy, .readout[data-far="true"] .copy { margin-top: auto; }
     .readout[data-far="true"] #message { margin-bottom: 16px; }
@@ -272,7 +271,7 @@
         enterHeight: "请输入发射高度。",
         nearWarning: "未经实测。假设小拉伸时等效距离与拉伸量成正比，忽略起动阈值。",
         belowRange: "超出实验校准范围。等效距离低于 {value} in。",
-        farWarning: "超出实验校准范围。区间来自三种模型，未经实测，实际误差未知。",
+        farWarning: "超出实验校准范围。取三种模型的中位值，未经实测，实际误差未知。",
         aboveRange: "超出可估算范围。最大等效距离为 {value} in。",
         farFormula: "远距离公式",
         interpolation: "分段线性插值",
@@ -336,7 +335,7 @@
         enterHeight: "Enter the release height.",
         nearWarning: "Untested. Assumes distance is proportional to small extensions and ignores any release threshold.",
         belowRange: "Outside the calibrated range. Equivalent distance is below {value} in.",
-        farWarning: "Outside the calibrated range. Three models give this untested estimate. The actual error is unknown.",
+        farWarning: "Outside the calibrated range. This is the median of three model estimates. It has not been tested.",
         aboveRange: "Outside the estimate range. The maximum equivalent distance is {value} in.",
         farFormula: "Long-distance formula",
         interpolation: "Piecewise linear interpolation",
@@ -394,7 +393,7 @@
       const affine = (d + 4.768744185716216) / 3.2391863198335424;
       // D = a sqrt(x² − L) under an assumed fixed energy loss.
       const fixedLoss = Math.sqrt((d / 3.1166748337913512) ** 2 + 26.502507572497827);
-      return [Math.min(proportional, affine, fixedLoss), Math.max(proportional, affine, fixedLoss)];
+      return [proportional, affine, fixedLoss].sort((a, b) => a - b)[1];
     }
     const basePoints = trials.map(([extension, repeats]) => [
       repeats.reduce((sum, r) => sum + r, 0) / repeats.length, extension
@@ -474,7 +473,7 @@
     // a display operation and never feeds rounded figures back into the model.
     let entered = { text: distance.value, unit };
     let lastExtension = null;
-    let farEstimate = null;
+    let isFarEstimate = false;
     let nearEnabled = false;
     let isNearEstimate = false;
     let isCustomEstimate = false;
@@ -541,7 +540,7 @@
       distance.setAttribute("aria-invalid", String(raw === null && entered.text.trim() !== ""));
       height.setAttribute("aria-invalid", String(h === null && height.value.trim() !== ""));
       lastExtension = null;
-      farEstimate = null;
+      isFarEstimate = false;
       let belowRange = false;
       isNearEstimate = false;
       if (raw === null) {
@@ -573,7 +572,8 @@
           const estimateMaxRaw = converted(farEstimateLimit * heightScale, "in", entered.unit);
           if (raw <= estimateMaxRaw) {
             const d = Math.min(farEstimateLimit, inches / heightScale);
-            farEstimate = farEstimateAt(d);
+            lastExtension = farEstimateAt(d);
+            isFarEstimate = true;
             message.textContent = t("farWarning");
           } else {
             message.textContent = t("aboveRange", {value: displayedInput(Math.max(high, farEstimateLimit))});
@@ -586,27 +586,24 @@
             ? t("inRangeSummary", {model, value: displayedInput(d)}) : t("heightEstimate", {model});
         }
       }
-      isCustomEstimate = useCustom && (lastExtension !== null || farEstimate !== null);
+      isCustomEstimate = useCustom && lastExtension !== null;
       if (isCustomEstimate) {
         // Both masses are in g and both spring constants in N/m, so the units cancel.
         // Equal fractions of elastic energy are assumed to become horizontal kinetic energy.
         const scale = (Math.sqrt(mass) / Math.sqrt(originalMass)) * (Math.sqrt(originalK) / Math.sqrt(k));
-        const scaled = (farEstimate ?? [lastExtension]).map(x => x * scale);
-        if (!Number.isFinite(scale) || scale <= 0 || !scaled.every(Number.isFinite)) {
-          lastExtension = farEstimate = null;
-          isCustomEstimate = isNearEstimate = nearEnabled = false;
+        const scaled = lastExtension * scale;
+        if (!Number.isFinite(scale) || scale <= 0 || !Number.isFinite(scaled)) {
+          lastExtension = null;
+          isCustomEstimate = isFarEstimate = isNearEstimate = nearEnabled = false;
           message.textContent = t("springOverflow");
-        } else if (farEstimate) {
-          farEstimate = scaled;
         } else {
-          lastExtension = scaled[0];
+          lastExtension = scaled;
         }
       }
       if (!belowRange) nearEnabled = false;
       byId("near-toggle").hidden = !belowRange;
       byId("near-toggle").setAttribute("aria-pressed", String(isNearEstimate));
       byId("near-toggle").textContent = t(isNearEstimate ? "hideNear" : "revealNear");
-      const isFarEstimate = farEstimate !== null;
       const resultKey = isFarEstimate ? "farResult" :
         isNearEstimate ? "nearResult" : isCustomEstimate ? "customResult" : "result";
       byId("result-title").textContent = t(resultKey);
@@ -616,9 +613,8 @@
       panel.dataset.custom = String(isCustomEstimate);
       panel.dataset.estimated = String(isNearEstimate || isFarEstimate || isCustomEstimate);
       const formatted = lastExtension === null ? "—" : formattedLength(lastExtension);
-      result.textContent = isFarEstimate ? farEstimate.map(formattedLength).join("–") :
-        (isNearEstimate || isCustomEstimate) && formatted === "0.0" ? "<0.1" : formatted;
-      copy.disabled = lastExtension === null && !isFarEstimate;
+      result.textContent = (isNearEstimate || isCustomEstimate) && formatted === "0.0" ? "<0.1" : formatted;
+      copy.disabled = lastExtension === null;
       panel.dataset.valid = String(!copy.disabled);
       drawSpring();
     }
@@ -674,7 +670,7 @@
     copy.addEventListener("click", async () => {
       if (copy.disabled) return;
       const revision = ++copyRevision;
-      const qualifier = (farEstimate ? t("farQualifier") : isNearEstimate ? t("nearQualifier") : "") +
+      const qualifier = (isFarEstimate ? t("farQualifier") : isNearEstimate ? t("nearQualifier") : "") +
         (isCustomEstimate ? t("customQualifier") : "");
       const text = result.textContent + " cm" + qualifier;
       let success = false;
