@@ -215,6 +215,7 @@
     </div>
     <footer>
       <span><span data-i18n="calibration">校准范围（等效距离）</span> <strong id="calibrated-range">35–93 in</strong></span>
+      <span id="far-limit-note"><span data-i18n="farLimit">远端外推上限</span> <strong id="far-estimate-limit">122 in</strong></span>
       <span><span data-i18n="referenceHeight">基准高度</span> <strong>1.09 m</strong></span>
     </footer>
     <p class="hint" id="data-notice" hidden></p>
@@ -261,6 +262,7 @@
         copiedStatus: "已复制 {text}",
         manualStatus: "请手动复制选中的结果。",
         calibration: "校准范围（等效距离）",
+        farLimit: "远端外推上限",
         referenceHeight: "基准高度",
         javascript: "请启用浏览器的 JavaScript 以进行计算。",
         distanceEquivalent: "相当于 {value} {unit}",
@@ -325,6 +327,7 @@
         copiedStatus: "Copied {text}",
         manualStatus: "Please copy the selected result manually.",
         calibration: "Calibrated range (equivalent distance)",
+        farLimit: "Far extrapolation limit",
         referenceHeight: "Reference height",
         javascript: "Enable JavaScript in your browser to use the calculator.",
         distanceEquivalent: "Equivalent to {value} {unit}",
@@ -384,10 +387,8 @@
     // 80 in is a formula-derived join (about 26.793 cm), not another three-trial mean.
     const farFit = { join: 80, max: 93, offset: 28.7, slope: 4.057 };
     const farExtension = d => (d + farFit.offset) / farFit.slope;
-    // Model comparison through the requested ~118 in equivalent distance.
     // Each fit minimizes squared error in distance on the seven original group
     // means and the observed 30 cm / 93 in point. The derived 80 in point is excluded.
-    const farEstimateLimit = 118;
     function farEstimateAt(d) {
       const proportional = d / 2.993122521014519;
       const affine = (d + 4.768744185716216) / 3.2391863198335424;
@@ -398,6 +399,10 @@
     const basePoints = trials.map(([extension, repeats]) => [
       repeats.reduce((sum, r) => sum + r, 0) / repeats.length, extension
     ]);
+    // Show speculative estimates for one more equivalent-distance span equal to
+    // the gap between the farthest independent observations (64 and 93 in).
+    // This display limit does not validate extrapolation across that gap.
+    const farEstimateLimit = farFit.max + (farFit.max - basePoints[basePoints.length - 1][0]);
     basePoints.push([farFit.join, farExtension(farFit.join)], [farFit.max, farExtension(farFit.max)]);
 
     function heightScaleAt(h) {
@@ -724,6 +729,8 @@
     }
     window.addEventListener("resize", drawSpring);
     byId("calibrated-range").textContent = displayedInput(low) + "–" + displayedInput(high) + " in";
+    byId("far-limit-note").hidden = high >= farEstimateLimit;
+    byId("far-estimate-limit").textContent = displayedInput(farEstimateLimit) + " in";
     renderLocale();
   </script>
 </body>
