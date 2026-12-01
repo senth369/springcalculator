@@ -74,6 +74,10 @@
       text-underline-offset: .22em; font-size: 14px; }
     .readout[data-near="true"] .spring { display: none; }
     .readout[data-near="true"] .copy { margin-top: auto; }
+    .readout[data-far="true"] #result { font-size: clamp(35px, 5vw, 62px); white-space: nowrap; }
+    .readout[data-far="true"] .spring { display: none; }
+    .readout[data-far="true"] .copy { margin-top: auto; }
+    .readout[data-far="true"] #message { margin-bottom: 16px; }
     .readout[data-estimated="true"] #message { color: #ffdfa6; }
     #data-notice { color: #85471c; }
     .copy-icon { position: relative; width: 13px; height: 15px; border: 1.5px solid currentColor; border-radius: 2px; }
@@ -185,6 +189,17 @@
     // 80 in is a formula-derived join (about 26.793 cm), not another three-trial mean.
     const farFit = { join: 80, max: 93, offset: 28.7, slope: 4.057 };
     const farExtension = d => (d + farFit.offset) / farFit.slope;
+    // Model comparison through the requested ~118 in equivalent distance.
+    // Each fit minimizes squared error in distance on the seven original group
+    // means and the observed 30 cm / 93 in point. The derived 80 in point is excluded.
+    const farEstimateLimit = 118;
+    function farEstimateAt(d) {
+      const proportional = d / 2.993122521014519;
+      const affine = (d + 4.768744185716216) / 3.2391863198335424;
+      // D = a sqrt(x² − L) under an assumed fixed energy loss.
+      const fixedLoss = Math.sqrt((d / 3.1166748337913512) ** 2 + 26.502507572497827);
+      return [Math.min(proportional, affine, fixedLoss), Math.max(proportional, affine, fixedLoss)];
+    }
     const basePoints = trials.map(([extension, repeats]) => [
       repeats.reduce((sum, r) => sum + r, 0) / repeats.length, extension
     ]);
@@ -262,6 +277,7 @@
     // a display operation and never feeds rounded figures back into the model.
     let entered = { text: distance.value, unit };
     let lastExtension = null;
+    let farEstimate = null;
     let nearEnabled = false;
     let isNearEstimate = false;
     let copyRevision = 0;
@@ -298,6 +314,7 @@
       distance.setAttribute("aria-invalid", String(raw === null && entered.text.trim() !== ""));
       height.setAttribute("aria-invalid", String(h === null && height.value.trim() !== ""));
       lastExtension = null;
+      farEstimate = null;
       let belowRange = false;
       isNearEstimate = false;
       if (raw === null) {
@@ -324,7 +341,14 @@
             message.textContent = "超出实验校准范围：等效距离低于 " + displayedInput(low) + " in。";
           }
         } else if (raw > maxRaw) {
-          message.textContent = "超出实验校准范围：最远校准点为 " + displayedInput(high) + " in。";
+          const estimateMaxRaw = converted(farEstimateLimit * heightScale, "in", entered.unit);
+          if (raw <= estimateMaxRaw) {
+            const d = Math.min(farEstimateLimit, inches / heightScale);
+            farEstimate = farEstimateAt(d);
+            message.textContent = "超出实验校准范围。区间来自三种模型，未经实测，实际误差未知。";
+          } else {
+            message.textContent = "超出可估算范围。最大等效距离为 " + displayedInput(Math.max(high, farEstimateLimit)) + " in。";
+          }
         } else {
           const d = Math.min(high, Math.max(low, inches / heightScale));
           lastExtension = extensionAt(d);
@@ -337,13 +361,17 @@
       byId("near-toggle").hidden = !belowRange;
       byId("near-toggle").setAttribute("aria-pressed", String(isNearEstimate));
       byId("near-toggle").textContent = isNearEstimate ? "收起理论估算" : "查看近端理论估算";
-      byId("result-title").textContent = isNearEstimate ? "近端理论拉伸长度" : "所需弹簧拉伸长度";
+      const isFarEstimate = farEstimate !== null;
+      byId("result-title").textContent = isFarEstimate ? "远端外推估算" :
+        isNearEstimate ? "近端理论拉伸长度" : "所需弹簧拉伸长度";
       panel.dataset.near = String(belowRange);
-      panel.dataset.estimated = String(isNearEstimate);
+      panel.dataset.far = String(isFarEstimate);
+      panel.dataset.estimated = String(isNearEstimate || isFarEstimate);
       const formatted = lastExtension === null ? "—" : formatResult.format(lastExtension);
-      result.textContent = isNearEstimate && formatted === "0.0" ? "<0.1" : formatted;
-      copy.disabled = lastExtension === null;
-      panel.dataset.valid = String(lastExtension !== null);
+      result.textContent = isFarEstimate ? farEstimate.map(x => formatResult.format(x)).join("–") :
+        isNearEstimate && formatted === "0.0" ? "<0.1" : formatted;
+      copy.disabled = lastExtension === null && !isFarEstimate;
+      panel.dataset.valid = String(!copy.disabled);
       drawSpring();
     }
 
@@ -390,9 +418,11 @@
       finally { temp.remove(); copy.focus(); }
     }
     copy.addEventListener("click", async () => {
-      if (lastExtension === null) return;
+      if (copy.disabled) return;
       const revision = ++copyRevision;
-      const text = result.textContent + " cm" + (isNearEstimate ? "（近端理论估算，未经实测）" : "");
+      const qualifier = farEstimate ? "（远端外推估算，未经实测）" :
+        isNearEstimate ? "（近端理论估算，未经实测）" : "";
+      const text = result.textContent + " cm" + qualifier;
       let success = false;
       try {
         await navigator.clipboard.writeText(text);
@@ -403,7 +433,7 @@
       if (revision !== copyRevision) return;
       if (!success) {
         const range = document.createRange();
-        range.selectNodeContents(isNearEstimate ? result.parentElement.parentElement : result.parentElement);
+        range.selectNodeContents(qualifier ? result.parentElement.parentElement : result.parentElement);
         const selection = window.getSelection();
         selection.removeAllRanges();
         selection.addRange(range);
