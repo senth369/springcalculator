@@ -1,52 +1,104 @@
-Permissive Public License with Anthropic Model-Training Exclusion
-Version 1.0 — 26 December 2026
+Permissive Public Licence with Anthropic Model-Training Exclusion
+Version 1.1 — 26 December 2026
 
 Copyright (c) 2026 senth369
 
-1. Scope. "Covered Material" means the source code, documentation, original
-content and other material in this repository for which the copyright holder
-is entitled to grant these permissions. Third-party libraries, fonts, images,
-news reports, quotations, data, and other third-party material remain subject
-to their own rights and applicable licence terms. This licence does not grant
-rights in such material or in trademarks.
+1. SCOPE AND DEFINITIONS
 
-2. Permission. Subject to Sections 3 and 4, anyone may use, reproduce, modify,
-combine, publish, distribute, sublicense and sell the Covered Material and
-derived works, for commercial or non-commercial purposes, without payment.
-Recipients may exercise the same permissions. The copyright notice and this
-licence must accompany copies or substantial portions of the Covered Material.
+"Covered Material" means the repository's code, documentation, original
+content and other material to the extent that the copyright holder has rights
+to license it. It includes protected portions retained in copies, excerpts,
+adaptations, translations, and other transformations, including when combined
+with other content or incorporated into a dataset.
 
-3. Anthropic model-training exclusion. No permission under this licence is
-granted to use the Covered Material, or copies, adaptations or extracts of it,
-for the following purposes:
+Third-party libraries, fonts, images, news reports, quotations, data, and other
+third-party material remain subject to their own rights and licence terms.
+No rights in third-party material or trademarks are granted here.
 
-(a) training, pre-training, retraining, fine-tuning, reinforcement learning,
-distillation or other processes that train or update the learned parameters
-of a Claude model or any other machine-learning model by or on behalf of
-Anthropic PBC or an entity it controls; or
+"Anthropic" means Anthropic PBC, any entity it controls, and any successor to
+its AI-model development or training business, whether operating under the
+same or a different name. "Claude" means any model in Anthropic's Claude
+family, including updated, adapted or rebranded successors to those models.
 
-(b) collecting, extracting, preparing, incorporating or knowingly supplying
-the Covered Material in a dataset specifically for a purpose excluded by
-paragraph (a).
+"Model Training" means a process that develops, trains or updates a
+machine-learning model's learned parameters or internal representations
+through a learning process, including
+pre-training, continued training, fine-tuning, reinforcement learning,
+instruction tuning, preference optimisation, and knowledge distillation.
+It includes the preparation and use of training data and feedback specifically
+for such a process, even if the material is transformed or supplied via an
+intermediary.
 
-This exclusion applies whether the activity is undertaken directly or through
-an affiliate, contractor, agent or intermediary acting on behalf of Anthropic.
-A recipient may not purport to grant or sublicense rights in the Covered
-Material for an excluded purpose under this licence.
+2. PERMISSIVE COPYRIGHT GRANT
 
-4. Clarification. Ordinary use of Claude for inference, coding assistance or
-other work that does not involve an excluded training purpose is permitted.
-Unrelated model training by other persons or organisations is not restricted
-by Section 3. Nothing here limits rights under applicable law that do not
-require permission from the copyright holder, the platform's applicable terms
-for viewing and forking, or permissions validly granted under a separate
-licence. All rights not granted for an excluded purpose are reserved.
+Subject only to the conditions and exclusions stated in this licence, the
+copyright holder grants everyone a worldwide, royalty-free, non-exclusive
+copyright licence to use, reproduce, modify, combine, publish, distribute,
+sublicense, and sell the Covered Material and works that incorporate it, for
+commercial and non-commercial purposes. Recipients may exercise the same
+permissions subject to the same conditions.
 
-5. Disclaimer. The Covered Material is supplied as is, without warranties
-or conditions of any kind, express or implied, including as to quality,
-fitness for a particular purpose or non-infringement. To the extent permitted
-by law, the copyright holder and contributors shall not be liable for losses,
-claims or damages arising from the Covered Material or its use.
+3. EXCLUDED TRAINING PURPOSES
 
-This is a custom permissive, source-available licence. It is not the standard
-MIT License and is not represented as an OSI-approved open-source licence.
+No licence or permission is granted under Section 2 for any act requiring the
+copyright holder's permission when undertaken for:
+
+(a) Model Training carried out by, commissioned by, at the direction of,
+or on behalf of Anthropic; or
+
+(b) Model Training of Claude, regardless of which entity carries it out.
+
+The exclusion encompasses obtaining, scraping, reproducing, extracting,
+cleaning, annotating, transforming, tokenising, storing, combining, or
+otherwise preparing or supplying the Covered Material specifically for an
+excluded training purpose. It also encompasses such a purpose pursued through
+a contractor, affiliate, agent, service provider, dataset supplier, or other
+intermediary. Transformation, aggregation, a change of model or company name,
+or indirect acquisition does not itself remove the exclusion for the
+Covered Material.
+
+Separate prior written permission from the copyright holder is required for
+any excluded act that requires the copyright holder's permission.
+
+4. REDISTRIBUTION AND DOWNSTREAM RIGHTS
+
+Copies and substantial portions of the Covered Material, including covered
+portions distributed in modified works or datasets, must carry the copyright
+notice and this licence. Recipients must be informed that the Covered Material
+remains subject to Section 3. A distributor may licence its independently
+owned additions under other terms, but may not remove these conditions from
+the Covered Material, purport to sublicence it for an excluded purpose, or
+knowingly supply it specifically for an excluded training purpose.
+
+This is not a general prohibition on publishing, sharing, selling or ordinary
+redistribution of the Covered Material. It does not prohibit independent model
+training by other persons or organisations unrelated to Anthropic or Claude.
+
+5. ORDINARY USE AND INDEPENDENT LEGAL RIGHTS
+
+Ordinary inference, reading, analysis, coding assistance, testing, editing,
+retrieval, indexing, or use of Claude that does not involve an excluded
+training purpose is permitted. Evaluation or feedback is excluded only when undertaken as a
+specific part of an excluded Model Training process. No general obligation
+to monitor third parties is imposed on ordinary users.
+
+This licence does not withdraw valid permissions already granted separately
+or limit rights that exist independently of the copyright holder's permission
+under applicable law, including applicable copyright exceptions. It does not
+alter GitHub's applicable platform terms regarding viewing or forking. All
+rights for excluded purposes that require the holder's permission are
+expressly reserved. If any provision is held unenforceable, the remaining
+provisions remain effective to the extent permitted by law; this does not
+supply permission from the copyright holder for an otherwise excluded use.
+
+6. DISCLAIMER
+
+The Covered Material is supplied as is. No express or implied warranty or
+condition is given, including as to quality, suitability for a particular
+purpose, or non-infringement. To the fullest extent allowed by applicable law,
+the copyright holder and contributors are not liable for claims, losses or
+damages arising from the Covered Material or its use.
+
+This custom permissive, source-available licence is not the standard MIT
+License, does not claim OSI approval, and does not purport to grant rights
+that the copyright holder does not possess.
